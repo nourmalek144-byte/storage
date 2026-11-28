@@ -120,7 +120,7 @@ input.f,textarea.f{width:100%;padding:11px 12px;border-radius:10px;border:1px so
 .hl{position:relative;z-index:41;outline:2px solid var(--ac);outline-offset:4px;animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes pop{from{transform:scale(.96)}}
 .tag{position:absolute;top:-30px;inset-inline-start:0;background:var(--ac);color:var(--on);font-size:12px;font-weight:600;padding:2px 10px;border-radius:8px}
-#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:20px;z-index:80;opacity:0;pointer-events:none;transition:.3s}#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast{width:max-content;max-width:90vw;text-align:center;white-space:pre-line;position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:20px;z-index:80;opacity:0;pointer-events:none;transition:.3s}#toast.on{opacity:1;transform:translate(-50%,0)}
 #splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;text-align:center;transition:transform .75s cubic-bezier(.7,0,.2,1)}
 #splash.out{transform:translateY(-100%)}
 #splash svg{width:84px;height:84px;fill:none;stroke:var(--ac);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:260;stroke-dashoffset:260;animation:dr 1.3s .15s ease forwards}
@@ -199,7 +199,7 @@ const U={},url=it=>U[it.id]||(U[it.id]=URL.createObjectURL(it.blob));
 const live=()=>S.items.filter(i=>!i.del),ORD={note:0,file:1,media:2};
 const srt=(a,k)=>a.slice().sort((x,y)=>ORD[x.type]-ORD[y.type]||y[k]-x[k]);
 const commit=()=>{DB.save();render()};
-function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),1800)}
+function toast(m,ms){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),ms||1800)}
 const SECS=[["notes","note"],["files","file"],["media","image"],["favs","star"],["all","grid"],["chat","chat"],["backup","clock"],["trash","trash"]];
 function badge(ext){const c=BC[ext]||"#a99d8a";return '<svg class="fi" viewBox="0 0 40 48"><path d="M6 2h20l8 8v36H6z" fill="none" stroke="'+c+'" stroke-width="2" stroke-linejoin="round"/><path d="M26 2v8h8" fill="none" stroke="'+c+'" stroke-width="2" stroke-linejoin="round"/><text x="20" y="34" fill="'+c+'">'+E((ext||"file").toUpperCase())+"</text></svg>"}
 function card(it,i,dk,mode){let ic,sub,cls="card";
@@ -362,9 +362,16 @@ const CH={room:"",msgs:[],me:"",ch:null,more:false,busy:false,el:{},first:true};
 const el=(g,c,x)=>{const e=document.createElement(g);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const ibtn=(n,l)=>{const b=el("button","ib2");b.innerHTML=I(n);b.setAttribute("aria-label",l);return b};
 const RS=()=>{try{return JSON.parse(LS.g("rooms")||"[]")}catch(e){return[]}},NM=()=>LS.g("cname")||"";
+const U0=SB_URL.trim().replace(/\/+$/,"").replace(/\/rest\/v1$/,""),K0=SB_KEY.trim().replace(/^["']|["']$/g,"");
 const ready=()=>!/^PASTE/.test(SB_URL)&&!/^PASTE/.test(SB_KEY)&&window.supabase;
+function diag(){try{const h=(U0.match(/^https:\/\/([a-z0-9]+)\.supabase\.co$/)||[])[1];if(!h)return"URL should look like https://PROJECT.supabase.co";
+if(K0.indexOf("sb_")===0)return"This is a new-style key. Use the legacy anon key (starts with eyJ): Project Settings > API Keys > Legacy.";
+const p=JSON.parse(atob(K0.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));
+if(p.role==="service_role")return"STOP: this is the service_role key. Never use it here. Use the anon key.";
+if(p.ref&&p.ref!==h)return"This key belongs to project "+p.ref+" but the URL is project "+h+".";return""}catch(e){return"The key does not look like an anon key (three parts separated by dots, starting with eyJ)."}}
+const er=e=>toast(t("cerr")+"\n"+((e&&e.message)||""),9000);
 async function cap(){if(SB)return SB;if(!ready())return null;
-try{const c=window.supabase.createClient(SB_URL,SB_KEY);let s=(await c.auth.getSession()).data.session;if(!s){const r=await c.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}CH.me=s.user.id;SB=c}catch(e){CH.err=(e&&e.message)||String(e)}return SB}
+try{const c=window.supabase.createClient(U0,K0);let s=(await c.auth.getSession()).data.session;if(!s){const r=await c.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}CH.me=s.user.id;SB=c}catch(e){const d=diag();CH.err=((e&&e.message)||String(e))+(d?"\n"+d:"")}return SB}
 async function chat(h){await cap();if(sec!=="chat"||!h.isConnected)return;h.textContent="";
 if(!SB){const d=el("div","empty",t(ready()?"cerr":"csetup")+(CH.err?"\n"+CH.err:""));d.style.whiteSpace="pre-wrap";h.appendChild(d);return}
 CH.room?room(h):lobby(h)}
@@ -377,7 +384,7 @@ function unsub(){if(CH.ch){SB.removeChannel(CH.ch);CH.ch=null}}
 function enter(c){c=String(c).toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length<4)return toast(t("ccode"));CH.room=c;LS.s("rooms",JSON.stringify([c].concat(RS().filter(x=>x!==c)).slice(0,8)));sub();render()}
 async function load(older){if(CH.busy)return;CH.busy=true;
 let q=SB.from("messages").select("*").eq("room",CH.room).order("id",{ascending:false}).limit(PG);if(older&&CH.msgs.length)q=q.lt("id",CH.msgs[0].id);
-const r=await q;CH.busy=false;if(r.error)return toast(t("cerr"));const l=$("#cl"),h0=l?l.scrollHeight:0;
+const r=await q;CH.busy=false;if(r.error)return er(r.error);const l=$("#cl"),h0=l?l.scrollHeight:0;
 CH.msgs=r.data.reverse().concat(CH.msgs);CH.more=r.data.length===PG;draw();if(older&&l)l.scrollTop+=l.scrollHeight-h0}
 function trim(){const l=$("#cl");if(l&&CH.msgs.length>100&&l.scrollHeight-l.scrollTop-l.clientHeight<120){CH.msgs=CH.msgs.slice(-60);CH.more=true}}
 function sub(){unsub();CH.msgs=[];CH.first=true;CH.el={};load(false);
@@ -387,10 +394,10 @@ else if(p.eventType==="UPDATE"){const i=CH.msgs.findIndex(m=>m.id===p.new.id);if
 else if(p.eventType==="DELETE"){CH.msgs=CH.msgs.filter(m=>m.id!==p.old.id)}
 trim();draw()}).subscribe()}
 async function send(row){const r=await SB.from("messages").insert(Object.assign({room:CH.room,name:(NM()||"Anonymous").slice(0,30)},row)).select().single();
-if(r.error)return toast(t("cerr"));if(r.data&&!CH.msgs.some(m=>m.id===r.data.id)){CH.msgs.push(r.data);trim();draw()}}
+if(r.error)return er(r.error);if(r.data&&!CH.msgs.some(m=>m.id===r.data.id)){CH.msgs.push(r.data);trim();draw()}}
 async function up(f,k,x){if(f.size>5e7)return toast(t("bigf"));toast(t("sending"));
 const path=CH.room+"/"+crypto.randomUUID()+"-"+f.name.replace(/[^\w.-]+/g,"_").slice(-60),r=await SB.storage.from(BUCKET).upload(path,f,{contentType:(f.type||"application/octet-stream").split(";")[0]});
-if(r.error)return toast(t("cerr"));await send(Object.assign({kind:k,file_path:path,file_name:f.name.slice(0,120),file_size:f.size,mime:(f.type||"").slice(0,80)},x||{}))}
+if(r.error)return er(r.error);await send(Object.assign({kind:k,file_path:path,file_name:f.name.slice(0,120),file_size:f.size,mime:(f.type||"").slice(0,80)},x||{}))}
 function room(h){const top=el("div","ct"),bk=ibtn("x",t("back"));
 bk.onclick=()=>{unsub();CH.room="";CH.msgs=[];render()};
 const cd=el("button","btn",t("ccode")+": "+CH.room),nb=el("button","btn",NM()||t("yname"));
@@ -422,8 +429,8 @@ if(near||CH.first){l.scrollTop=l.scrollHeight;if(CH.msgs.length)CH.first=false}}
 async function mmenu(m){const l=[];if(m.kind==="text")l.push(["e","edit",t("edit")]);l.push(["d","trash",t("del"),1]);const k=await choose(t("opts"),l);
 if(k==="e"){const v=await box("<h3>"+E(t("edit"))+'</h3><textarea class="f" rows="5" maxlength="4000">'+E(m.body||"")+'</textarea><div class="row"><button class="btn" data-v="">'+t("cancel")+'</button><button class="btn pri" data-v="__in">'+t("save")+"</button></div>");
 if(v&&v.trim()&&v.trim()!==m.body){const nb=v.trim().slice(0,4000),r=await SB.from("messages").update({body:nb,edited_at:new Date().toISOString()}).eq("id",m.id);
-if(r.error)toast(t("cerr"));else{const i=CH.msgs.findIndex(x=>x.id===m.id);if(i>-1){CH.msgs[i]=Object.assign({},CH.msgs[i],{body:nb,edited_at:new Date().toISOString()});draw()}}}}
-else if(k==="d"&&await confirmBox(t("cdel"),t("cdelm"),t("del"),1)){const r=await SB.from("messages").delete().eq("id",m.id);if(r.error)toast(t("cerr"));else{CH.msgs=CH.msgs.filter(x=>x.id!==m.id);draw()}}}
+if(r.error)er(r.error);else{const i=CH.msgs.findIndex(x=>x.id===m.id);if(i>-1){CH.msgs[i]=Object.assign({},CH.msgs[i],{body:nb,edited_at:new Date().toISOString()});draw()}}}}
+else if(k==="d"&&await confirmBox(t("cdel"),t("cdelm"),t("del"),1)){const r=await SB.from("messages").delete().eq("id",m.id);if(r.error)er(r.error);else{CH.msgs=CH.msgs.filter(x=>x.id!==m.id);draw()}}}
 async function dlm(m,u){try{const b=await(await fetch(u)).blob();dl({type:"file",name:m.file_name||"file",blob:b})}catch(e){toast(t("cerr"))}}
 async function rec(btn){if(RC){RC.stop();return}
 try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),mr=new MediaRecorder(st,{audioBitsPerSecond:32000}),ch=[],t0=Date.now();let to=0;
