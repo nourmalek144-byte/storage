@@ -364,9 +364,9 @@ const ibtn=(n,l)=>{const b=el("button","ib2");b.innerHTML=I(n);b.setAttribute("a
 const RS=()=>{try{return JSON.parse(LS.g("rooms")||"[]")}catch(e){return[]}},NM=()=>LS.g("cname")||"";
 const ready=()=>!/^PASTE/.test(SB_URL)&&!/^PASTE/.test(SB_KEY)&&window.supabase;
 async function cap(){if(SB)return SB;if(!ready())return null;
-try{const c=window.supabase.createClient(SB_URL,SB_KEY);let s=(await c.auth.getSession()).data.session;if(!s){const r=await c.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}CH.me=s.user.id;SB=c}catch(e){}return SB}
+try{const c=window.supabase.createClient(SB_URL,SB_KEY);let s=(await c.auth.getSession()).data.session;if(!s){const r=await c.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}CH.me=s.user.id;SB=c}catch(e){CH.err=(e&&e.message)||String(e)}return SB}
 async function chat(h){await cap();if(sec!=="chat"||!h.isConnected)return;h.textContent="";
-if(!SB){h.appendChild(el("div","empty",t(ready()?"cerr":"csetup")));return}
+if(!SB){const d=el("div","empty",t(ready()?"cerr":"csetup")+(CH.err?"\n"+CH.err:""));d.style.whiteSpace="pre-wrap";h.appendChild(d);return}
 CH.room?room(h):lobby(h)}
 function lobby(h){const w=el("div","lob"),n=el("input","f"),i=el("input","f");n.placeholder=t("yname");n.maxLength=30;n.value=NM();n.oninput=()=>LS.s("cname",n.value.trim());
 i.placeholder=t("ccode");i.maxLength=12;i.autocapitalize="characters";
