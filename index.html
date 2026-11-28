@@ -321,7 +321,7 @@ $("#dg").onclick=e=>{const b=e.target.closest("button");if(!b)return;
 if(b.dataset.w)wrap(b.dataset.w,b.dataset.w);else if(b.dataset.h){const s=nb.value.lastIndexOf("\n",nb.selectionStart-1)+1;nb.value=nb.value.slice(0,s)+"# "+nb.value.slice(s);dirty=true}else if(b.dataset.c)wrap("[c="+b.dataset.c+"]","[/c]");
 else if(b.dataset.x==="c")tryClose();else if(b.dataset.x==="e"||b.dataset.x==="p")setMode(b.dataset.x==="p")
 else if(b.dataset.x==="s"){const n=ti.value.trim();if(!n&&!nb.value.trim()){close();return}const old=it.body;it.name=n||"Untitled";it.desc=dc.value.trim();it.body=nb.value;it.size=it.body.length;if(!S.items.includes(it))S.items.push(it);else bk(it,old);dirty=false;DB.save();render();toast(t("saved"))}}}
-/* file editor */
+/* file edior */
 const KC="return|if|else|for|while|import|export|from|await|try|catch|switch|case|break|default|continue|throw|finally|yield|in|of|do|with|as|pass|elif|raise|except";
 const KW="function|const|let|var|class|def|async|new|public|private|protected|static|void|int|float|string|bool|struct|enum|interface|extends|implements|this|self|typeof|instanceof|delete|lambda|print|echo|fn|func|package|namespace|using|type";
 const HR=new RegExp("(\\/\\/.*|\\/\\*[\\s\\S]*?\\*\\/|^#.*|&lt;!--[\\s\\S]*?--&gt;)|(\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'|`[^`]*`)|(&lt;\\/?[A-Za-z][\\w-]*|\\/&gt;)|(#[0-9a-fA-F]{3,8}\\b|\\b\\d+\\.?\\d*\\b)|\\b("+KW+")\\b|\\b("+KC+")\\b|\\b(true|false|null|None|True|False|undefined)\\b|(\\b[A-Za-z_]\\w*(?=\\())|(\\b[A-Z][A-Z0-9_]{2,}\\b)|(\\b[A-Z][A-Za-z0-9_]*\\b)|(\\.[A-Za-z_]\\w*\\b(?!\\())|(@[A-Za-z_-]+)|([()\\[\\]{}])|(\\b[A-Za-z_$][\\w$]*\\b)|((?:&amp;)+|&lt;=?|&gt;=?|[=+\\-*\\/%!|^~?]+)","gm");
