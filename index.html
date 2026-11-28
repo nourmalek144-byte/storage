@@ -364,14 +364,15 @@ const ibtn=(n,l)=>{const b=el("button","ib2");b.innerHTML=I(n);b.setAttribute("a
 const RS=()=>{try{return JSON.parse(LS.g("rooms")||"[]")}catch(e){return[]}},NM=()=>LS.g("cname")||"";
 const U0=SB_URL.trim().replace(/\/+$/,"").replace(/\/rest\/v1$/,""),K0=SB_KEY.trim().replace(/^["']|["']$/g,"");
 const ready=()=>!/^PASTE/.test(SB_URL)&&!/^PASTE/.test(SB_KEY)&&window.supabase;
+const FX=(u,o)=>{o=o||{};const h=new Headers(o.headers);if(h.get("Authorization")==="Bearer "+K0)h.delete("Authorization");return fetch(u,Object.assign({},o,{headers:h}))};
 function diag(){try{const h=(U0.match(/^https:\/\/([a-z0-9]+)\.supabase\.co$/)||[])[1];if(!h)return"URL should look like https://PROJECT.supabase.co";
-if(K0.indexOf("sb_")===0)return"This is a new-style key. Use the legacy anon key (starts with eyJ): Project Settings > API Keys > Legacy.";
+if(K0.indexOf("sb_secret_")===0)return"STOP: this is a secret key. Never use it here. Use the publishable key.";if(K0.indexOf("sb_")===0)return"";
 const p=JSON.parse(atob(K0.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));
 if(p.role==="service_role")return"STOP: this is the service_role key. Never use it here. Use the anon key.";
 if(p.ref&&p.ref!==h)return"This key belongs to project "+p.ref+" but the URL is project "+h+".";return""}catch(e){return"The key does not look like an anon key (three parts separated by dots, starting with eyJ)."}}
 const er=e=>toast(t("cerr")+"\n"+((e&&e.message)||""),9000);
 async function cap(){if(SB)return SB;if(!ready())return null;
-try{const c=window.supabase.createClient(U0,K0);let s=(await c.auth.getSession()).data.session;if(!s){const r=await c.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}CH.me=s.user.id;SB=c}catch(e){const d=diag();CH.err=((e&&e.message)||String(e))+(d?"\n"+d:"")}return SB}
+try{const c=window.supabase.createClient(U0,K0,{global:{fetch:FX}});let s=(await c.auth.getSession()).data.session;if(!s){const r=await c.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}CH.me=s.user.id;SB=c}catch(e){const d=diag();CH.err=((e&&e.message)||String(e))+(d?"\n"+d:"")}return SB}
 async function chat(h){await cap();if(sec!=="chat"||!h.isConnected)return;h.textContent="";
 if(!SB){const d=el("div","empty",t(ready()?"cerr":"csetup")+(CH.err?"\n"+CH.err:""));d.style.whiteSpace="pre-wrap";h.appendChild(d);return}
 CH.room?room(h):lobby(h)}
