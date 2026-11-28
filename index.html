@@ -357,7 +357,7 @@ async function bkOpen(b){const k=await box("<h3>"+E(b.name)+"</h3><p>"+fd(b.at)+
 if(k==="x"){S.bk=S.bk.filter(x=>x!==b);commit()}
 else if(k==="r"){const it=S.items.find(x=>x.id===b.iid);if(!it)return toast(t("ae"));const old=it.body;it.body=b.body;it.size=b.body.length;it.del=0;bk(it,old);commit();toast(t("saved"))}}
 /* chat (Supabase) */
-const SB_URL="https://jalsxfkqnlfaicoxpehx.supabase.co",SB_KEY="sb_secret_HcujBXrQYONqosXdJ02d7Q_ijCrGo2a",BUCKET="chat",PG=30;
+const SB_URL="https://jalsxfkqnlfaicoxpehx.supabase.co",SB_KEY="sb_publishable_SB8-US8rRsxWFxzYaaebeg_XQ0ez7BK",BUCKET="chat",PG=30;
 const CH={room:"",msgs:[],me:"",ch:null,more:false,busy:false,el:{},first:true};let SB=null,RC=null;
 const el=(g,c,x)=>{const e=document.createElement(g);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const ibtn=(n,l)=>{const b=el("button","ib2");b.innerHTML=I(n);b.setAttribute("aria-label",l);return b};
